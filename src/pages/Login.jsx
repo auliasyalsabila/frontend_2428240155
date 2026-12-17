@@ -34,8 +34,15 @@ function Login() {
       }
 
       localStorage.setItem('token', token);
+
+      const userResponse = await api.get('/auth/me');
+      localStorage.setItem('user', JSON.stringify(userResponse.data));
+
       navigate('/');
     } catch (err) {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+
       setError(
         err.response?.data?.message ||
         'Login gagal. Periksa username dan password.'
