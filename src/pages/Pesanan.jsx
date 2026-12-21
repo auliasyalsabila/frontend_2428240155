@@ -4,6 +4,7 @@ import api from '../services/api';
 
 function Pesanan() {
   const [pesanan, setPesanan] = useState([]);
+  const [pelanggan, setPelanggan] = useState([]);
   const [depot, setDepot] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -15,14 +16,8 @@ function Pesanan() {
   });
 
   const [form, setForm] = useState({
-    noPesanan: '',
-    namaPelanggan: '',
+    pelangganId: '',
     jumlahGalon: 1,
-    status: 'Menunggu',
-    alamat: {
-      jalan: '',
-      rt: '',
-    },
     depotId: '',
   });
 
@@ -38,6 +33,15 @@ function Pesanan() {
     }
   };
 
+  const ambilPelanggan = async () => {
+    try {
+      const response = await api.get('/pelanggan');
+      setPelanggan(response.data.data || []);
+    } catch (err) {
+      setError('Gagal mengambil data pelanggan.');
+    }
+  };
+
   const ambilDepot = async () => {
     try {
       const response = await api.get('/depot');
@@ -49,40 +53,23 @@ function Pesanan() {
 
   useEffect(() => {
     ambilPesanan();
+    ambilPelanggan();
     ambilDepot();
   }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
 
-    if (name.startsWith('alamat.')) {
-      const field = name.split('.')[1];
-
-      setForm((prev) => ({
-        ...prev,
-        alamat: {
-          ...prev.alamat,
-          [field]: value,
-        },
-      }));
-    } else {
-      setForm((prev) => ({
-        ...prev,
-        [name]: value,
-      }));
-    }
+    setForm((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
   };
 
   const resetForm = () => {
     setForm({
-      noPesanan: '',
-      namaPelanggan: '',
+      pelangganId: '',
       jumlahGalon: 1,
-      status: 'Menunggu',
-      alamat: {
-        jalan: '',
-        rt: '',
-      },
       depotId: '',
     });
 
@@ -93,14 +80,8 @@ function Pesanan() {
     setEditId(item._id);
 
     setForm({
-      noPesanan: item.noPesanan || '',
-      namaPelanggan: item.namaPelanggan || '',
+      pelangganId: item.pelangganId?._id || item.pelangganId || '',
       jumlahGalon: item.jumlahGalon || 1,
-      status: item.status || 'Menunggu',
-      alamat: {
-        jalan: item.alamat?.jalan || '',
-        rt: item.alamat?.rt || '',
-      },
       depotId: item.depotId?._id || item.depotId || '',
     });
 
@@ -111,19 +92,13 @@ function Pesanan() {
   };
 
   const handleDelete = async (id) => {
-    const yakin = window.confirm('Yakin ingin menghapus pesanan ini?');
-
-    if (!yakin) return;
-
     try {
       await api.delete(`/pesanan-galon/${id}`);
       setSuccess('Pesanan berhasil dihapus!');
       setError('');
       await ambilPesanan();
     } catch (err) {
-      setError(
-        err.response?.data?.message || 'Gagal menghapus pesanan.'
-      );
+      setError(err.response?.data?.message || 'Gagal menghapus pesanan.');
     }
   };
 
@@ -132,8 +107,8 @@ function Pesanan() {
     setError('');
     setSuccess('');
 
-    if (!form.noPesanan.trim() || !form.namaPelanggan.trim()) {
-      setError('Nomor pesanan dan nama pelanggan wajib diisi.');
+    if (!form.pelangganId) {
+      setError('Silakan pilih pelanggan.');
       return;
     }
 
@@ -148,8 +123,9 @@ function Pesanan() {
     }
 
     const data = {
-      ...form,
+      pelangganId: form.pelangganId,
       jumlahGalon: Number(form.jumlahGalon),
+      depotId: form.depotId,
     };
 
     try {
@@ -157,8 +133,10 @@ function Pesanan() {
         await api.put(`/pesanan-galon/${editId}`, data);
         setSuccess('Pesanan berhasil diperbarui!');
       } else {
-        await api.post('/pesanan-galon', data);
-        setSuccess('Pesanan berhasil ditambahkan!');
+        const response = await api.post('/pesanan-galon', data);
+        setSuccess(
+          `Pesanan ${response.data.noPesanan} berhasil ditambahkan!`
+        );
       }
 
       resetForm();
@@ -179,24 +157,22 @@ function Pesanan() {
         <h2>{editId ? 'Edit Pesanan' : 'Tambah Pesanan'}</h2>
 
         <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label>Nomor Pesanan</label>
-            <input
-              name="noPesanan"
-              value={form.noPesanan}
-              onChange={handleChange}
-              required
-            />
-          </div>
 
           <div className="form-group">
             <label>Nama Pelanggan</label>
-            <input
-              name="namaPelanggan"
-              value={form.namaPelanggan}
+            <select
+              name="pelangganId"
+              value={form.pelangganId}
               onChange={handleChange}
               required
-            />
+            >
+              <option value="">Pilih Pelanggan</option>
+              {pelanggan.map((item) => (
+                <option key={item._id} value={item._id}>
+                  {item.idPelanggan} - {item.nama}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className="form-group">
@@ -208,34 +184,6 @@ function Pesanan() {
               value={form.jumlahGalon}
               onChange={handleChange}
               required
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Status</label>
-            <input
-              name="status"
-              value={form.status}
-              onChange={handleChange}
-              required
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Alamat Jalan</label>
-            <input
-              name="alamat.jalan"
-              value={form.alamat.jalan}
-              onChange={handleChange}
-            />
-          </div>
-
-          <div className="form-group">
-            <label>RT</label>
-            <input
-              name="alamat.rt"
-              value={form.alamat.rt}
-              onChange={handleChange}
             />
           </div>
 
@@ -283,12 +231,17 @@ function Pesanan() {
         {!loading && pesanan.length > 0 ? (
           <div className="table-wrapper">
             <table>
+
               <thead>
                 <tr>
                   <th>No. Pesanan</th>
+                  <th>ID Pelanggan</th>
                   <th>Nama Pelanggan</th>
+                  <th>No. HP</th>
+                  <th>Alamat</th>
+                  <th>No. Rumah</th>
                   <th>Jumlah Galon</th>
-                  <th>Status</th>
+                  <th>Depot</th>
                   <th>Aksi</th>
                 </tr>
               </thead>
@@ -297,9 +250,17 @@ function Pesanan() {
                 {pesanan.map((item) => (
                   <tr key={item._id}>
                     <td>{item.noPesanan}</td>
-                    <td>{item.namaPelanggan}</td>
+                    <td>{item.pelangganId?.idPelanggan || '-'}</td>
+                    <td>{item.pelangganId?.nama || '-'}</td>
+                    <td>{item.pelangganId?.noHp || '-'}</td>
+                    <td>{item.pelangganId?.alamat || '-'}</td>
+                    <td>{item.pelangganId?.noRumah || '-'}</td>
                     <td>{item.jumlahGalon}</td>
-                    <td>{item.status}</td>
+                    <td>
+                      {item.depotId
+                        ? `${item.depotId.kode} - ${item.depotId.nama}`
+                        : '-'}
+                    </td>
                     <td>
                       <button
                         type="button"
@@ -322,6 +283,7 @@ function Pesanan() {
                   </tr>
                 ))}
               </tbody>
+
             </table>
           </div>
         ) : !loading ? (

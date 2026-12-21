@@ -1,5 +1,7 @@
 
-/* Warna dan tampilan utama */
+/* ==============================
+   WARNA UTAMA
+============================== */
 :root {
   --maroon: #5b1728;
   --maroon-light: #7b263d;
@@ -11,7 +13,9 @@
   --border: #eadde1;
 }
 
-/* Navbar */
+/* ==============================
+   NAVBAR
+============================== */
 .navbar {
   width: 100%;
   min-height: 76px;
@@ -63,7 +67,9 @@
   cursor: pointer;
 }
 
-/* Konten halaman */
+/* ==============================
+   KONTEN HALAMAN
+============================== */
 .page-container {
   width: 100%;
   max-width: 1100px;
@@ -89,7 +95,9 @@
   margin-bottom: 20px;
 }
 
-/* Kartu */
+/* ==============================
+   KARTU
+============================== */
 .content-card {
   background: var(--white);
   padding: 25px;
@@ -99,7 +107,9 @@
   margin-bottom: 22px;
 }
 
-/* Form */
+/* ==============================
+   FORM
+============================== */
 .form-container {
   width: 100%;
   max-width: 460px;
@@ -129,21 +139,26 @@
   color: var(--text);
 }
 
-.form-group input {
+.form-group input,
+.form-group select {
   width: 100%;
   padding: 12px;
   border: 1px solid var(--border);
   border-radius: 7px;
   font-size: 14px;
   outline: none;
+  background: white;
 }
 
-.form-group input:focus {
+.form-group input:focus,
+.form-group select:focus {
   border-color: var(--maroon-light);
   box-shadow: 0 0 0 3px rgba(91, 23, 40, 0.08);
 }
 
-/* Tombol */
+/* ==============================
+   TOMBOL UTAMA
+============================== */
 .btn-primary {
   width: 100%;
   padding: 12px;
@@ -161,7 +176,9 @@
   background: var(--maroon-light);
 }
 
-/* Link form */
+/* ==============================
+   LINK FORM
+============================== */
 .form-link {
   margin-top: 20px;
   font-size: 14px;
@@ -173,7 +190,9 @@
   font-weight: bold;
 }
 
-/* Tabel */
+/* ==============================
+   TABEL
+============================== */
 .table-wrapper {
   width: 100%;
   overflow-x: auto;
@@ -202,13 +221,43 @@ td {
   padding: 13px 14px;
   border-bottom: 1px solid var(--border);
   font-size: 14px;
+  vertical-align: middle;
 }
 
 tbody tr:hover {
   background: var(--maroon-soft);
 }
 
-/* Pesan */
+/* Tombol Edit dan Hapus */
+.table-wrapper td:last-child {
+  width: 170px;
+  min-width: 170px;
+  white-space: nowrap;
+}
+
+.table-wrapper td:last-child button {
+  display: inline-block;
+  width: auto;
+  min-width: 65px;
+  padding: 8px 12px;
+  margin: 3px 5px 3px 0;
+  border: none;
+  border-radius: 6px;
+  background: var(--maroon);
+  color: white;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.table-wrapper td:last-child button:hover {
+  background: var(--maroon-light);
+}
+
+/* ==============================
+   PESAN
+============================== */
 .message-error {
   color: #b42335;
   background: #fff0f1;
@@ -233,7 +282,154 @@ tbody tr:hover {
   font-size: 14px;
 }
 
-/* Tampilan layar kecil */
+/* ==============================
+   DASHBOARD STAF
+============================== */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 18px;
+}
+
+.dashboard-grid .content-card {
+  margin-bottom: 0;
+}
+
+.dashboard-grid h3 {
+  color: var(--muted);
+  font-size: 15px;
+  margin-bottom: 12px;
+}
+
+.dashboard-grid h1 {
+  color: var(--maroon);
+  font-size: 30px;
+}
+
+/* ==============================
+   HOME
+============================== */
+.home-hero {
+  background: var(--maroon);
+  color: white;
+  padding: 45px;
+  border-radius: 14px;
+  margin-bottom: 35px;
+  box-shadow: 0 5px 18px rgba(70, 20, 35, 0.12);
+}
+
+.home-label {
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: #e8bdc8;
+  font-weight: bold;
+  margin-bottom: 15px;
+}
+
+.home-hero h1 {
+  font-size: 36px;
+  margin-bottom: 15px;
+}
+
+.home-hero p {
+  line-height: 1.7;
+  max-width: 650px;
+}
+
+.home-buttons {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 25px;
+}
+
+.home-button {
+  display: inline-block;
+  padding: 11px 18px;
+  background: white;
+  color: var(--maroon);
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.home-button-outline {
+  background: transparent;
+  color: white;
+  border: 1px solid white;
+}
+
+.home-section h2 {
+  color: var(--maroon);
+  font-size: 23px;
+  margin-bottom: 8px;
+}
+
+.home-subtitle {
+  color: var(--muted);
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+
+.home-menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+}
+
+.home-menu-card {
+  display: block;
+  background: white;
+  padding: 23px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  transition: 0.2s;
+}
+
+.home-menu-card:hover {
+  border-color: var(--maroon-light);
+  transform: translateY(-3px);
+  box-shadow: 0 5px 15px rgba(70, 20, 35, 0.08);
+}
+
+.home-icon {
+  font-size: 28px;
+  margin-bottom: 14px;
+}
+
+.home-menu-card h3 {
+  color: var(--maroon);
+  font-size: 17px;
+  margin-bottom: 9px;
+}
+
+.home-menu-card p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+  min-height: 42px;
+  margin-bottom: 15px;
+}
+
+.home-menu-card span {
+  color: var(--maroon);
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.home-footer {
+  margin-top: 35px;
+  padding: 18px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* ==============================
+   RESPONSIVE
+============================== */
 @media (max-width: 650px) {
   .navbar {
     padding: 16px 20px;
@@ -257,5 +453,25 @@ tbody tr:hover {
     margin: 25px 16px;
     width: auto;
     padding: 23px;
+  }
+
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .home-hero {
+    padding: 28px 22px;
+  }
+
+  .home-hero h1 {
+    font-size: 28px;
+  }
+
+  .home-buttons {
+    flex-direction: column;
+  }
+
+  .home-button {
+    text-align: center;
   }
 }

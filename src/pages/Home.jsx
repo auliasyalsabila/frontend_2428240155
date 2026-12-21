@@ -1,38 +1,78 @@
 
+import { Link } from 'react-router-dom';
+
 function Home() {
+  const token = localStorage.getItem('token');
+
   return (
-    <div className="page-container">
-      <div className="content-card">
-        <p className="npm-text">NPM: 2428240155</p>
+    <div className="page-container home-page">
 
-        <h1 className="page-title">
-          Selamat Datang!
-        </h1>
+      <div className="home-hero">
+        <p className="home-label">DEPOT AIR MINUM</p>
 
-        <p className="page-description">
-          Aplikasi Depot Air Minum merupakan aplikasi untuk
-          mengelola informasi depot air minum dan pesanan galon.
+        <h1>Selamat Datang!</h1>
+
+        <p>
+          Kelola informasi depot air minum dan pesanan galon
+          dengan lebih mudah melalui satu aplikasi.
         </p>
 
-        <h3 style={{ color: '#5b1728', marginBottom: '15px' }}>
-          Menu Aplikasi
-        </h3>
+        <div className="home-buttons">
+          <Link to="/depot" className="home-button">
+            Lihat Data Depot
+          </Link>
 
-        <p className="page-description">
-          <strong>Data Depot</strong><br />
-          Melihat informasi depot air minum.
-        </p>
-
-        <p className="page-description">
-          <strong>Data Pesanan</strong><br />
-          Melihat informasi pesanan galon pelanggan.
-        </p>
-
-        <p className="page-description">
-          <strong>Login dan Register</strong><br />
-          Mengakses akun untuk menggunakan aplikasi.
-        </p>
+          <Link to="/pesanan" className="home-button home-button-outline">
+            Lihat Pesanan
+          </Link>
+        </div>
       </div>
+
+      <div className="home-section">
+        <h2>Menu Aplikasi</h2>
+        <p className="home-subtitle">
+          Pilih menu untuk mengakses fitur aplikasi.
+        </p>
+
+        <div className="home-menu-grid">
+          <Link to="/depot" className="home-menu-card">
+            <div className="home-icon">🏪</div>
+            <h3>Data Depot</h3>
+            <p>Melihat dan mengelola informasi depot air minum.</p>
+            <span>Buka Menu →</span>
+          </Link>
+
+          <Link to="/pesanan" className="home-menu-card">
+            <div className="home-icon">📋</div>
+            <h3>Data Pesanan</h3>
+            <p>Melihat dan mengelola pesanan galon pelanggan.</p>
+            <span>Buka Menu →</span>
+          </Link>
+
+          {token && (
+            <Link to="/dashboard" className="home-menu-card">
+              <div className="home-icon">📊</div>
+              <h3>Dashboard Staf</h3>
+              <p>Melihat ringkasan data depot dan pesanan.</p>
+              <span>Buka Menu →</span>
+            </Link>
+          )}
+
+          {!token && (
+            <Link to="/login" className="home-menu-card">
+              <div className="home-icon">🔐</div>
+              <h3>Login</h3>
+              <p>Masuk ke akun untuk menggunakan aplikasi.</p>
+              <span>Masuk Sekarang →</span>
+            </Link>
+          )}
+        </div>
+      </div>
+
+      <div className="home-footer">
+        <p>Depot Air Minum | NPM: 2428240155</p>
+      </div>
+
     </div>
   );
 }

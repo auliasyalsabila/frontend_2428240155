@@ -7,6 +7,10 @@ function Register() {
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
+    nama: '',
+    noHp: '',
+    alamat: '',
+    noRumah: '',
     username: '',
     password: '',
     konfirmasiPassword: '',
@@ -39,6 +43,10 @@ function Register() {
 
     try {
       await api.post('/auth/register', {
+        nama: form.nama,
+        noHp: form.noHp,
+        alamat: form.alamat,
+        noRumah: form.noRumah,
         username: form.username,
         password: form.password,
       });
@@ -56,6 +64,54 @@ function Register() {
       <p className="npm-text">NPM: 2428240155</p>
 
       <form onSubmit={handleSubmit}>
+        <div className="form-group">
+          <label>Nama Lengkap</label>
+          <input
+            type="text"
+            name="nama"
+            value={form.nama}
+            onChange={handleChange}
+            placeholder="Masukkan nama lengkap"
+            required
+          />
+        </div>
+
+        <div className="form-group">
+          <label>Nomor HP</label>
+          <input
+            type="tel"
+            name="noHp"
+            value={form.noHp}
+            onChange={handleChange}
+            placeholder="Masukkan nomor HP"
+            required
+          />
+        </div>
+
+        <div className="form-group">
+          <label>Alamat</label>
+          <input
+            type="text"
+            name="alamat"
+            value={form.alamat}
+            onChange={handleChange}
+            placeholder="Masukkan alamat"
+            required
+          />
+        </div>
+
+        <div className="form-group">
+          <label>Nomor Rumah</label>
+          <input
+            type="text"
+            name="noRumah"
+            value={form.noRumah}
+            onChange={handleChange}
+            placeholder="Masukkan nomor rumah"
+            required
+          />
+        </div>
+
         <div className="form-group">
           <label>Username</label>
           <input

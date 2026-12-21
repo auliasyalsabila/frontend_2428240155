@@ -4,9 +4,11 @@ import { Link, useNavigate } from 'react-router-dom';
 function Navbar() {
   const navigate = useNavigate();
   const token = localStorage.getItem('token');
+  const user = JSON.parse(localStorage.getItem('user') || 'null');
 
   const handleLogout = () => {
     localStorage.removeItem('token');
+    localStorage.removeItem('user');
     navigate('/login');
     window.location.reload();
   };
@@ -20,8 +22,18 @@ function Navbar() {
 
       <div className="navbar-menu">
         <Link to="/">Home</Link>
-        <Link to="/depot">Depot</Link>
-        <Link to="/pesanan">Pesanan</Link>
+
+        {token && user?.role === 'admin' && (
+          <Link to="/dashboard">Dashboard</Link>
+        )}
+
+        {token && (
+          <>
+            <Link to="/depot">Depot</Link>
+            <Link to="/pesanan">Pesanan</Link>
+            <Link to="/pelanggan">Pelanggan</Link>
+          </>
+        )}
 
         {!token ? (
           <>
