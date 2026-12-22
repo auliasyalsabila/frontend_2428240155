@@ -475,3 +475,119 @@ tbody tr:hover {
     text-align: center;
   }
 }
+
+
+/* Styling textarea pada form */
+.form-group textarea {
+  width: 100%;
+  min-height: 110px;
+  padding: 12px 14px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background-color: #fff;
+  color: #333;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  box-sizing: border-box;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-group textarea:focus {
+  border-color: #5b1728;
+  box-shadow: 0 0 0 3px rgba(91, 23, 40, 0.1);
+}
+
+.form-group textarea::placeholder {
+  color: #999;
+}
+
+
+.form-group textarea {
+  width: 100%;
+  min-height: 110px;
+  padding: 12px 14px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #fff;
+  color: #333;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  box-sizing: border-box;
+  resize: vertical;
+  outline: none;
+}
+
+.form-group textarea:focus {
+  border-color: #5b1728;
+  box-shadow: 0 0 0 3px rgba(91, 23, 40, 0.1);
+}
+
+.form-group textarea::placeholder {
+  color: #999;
+}
+
+
+/* ===== PERBAIKAN TOMBOL FORM ===== */
+
+.content-card form button {
+  display: inline-flex;
+  width: auto !important;
+  min-width: 110px;
+  justify-content: center;
+  align-items: center;
+  padding: 11px 22px;
+  margin: 10px 8px 0 0;
+  border: none;
+  border-radius: 8px;
+  background-color: #5b1728;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.content-card form button:hover {
+  background-color: #7a263b;
+}
+
+/* ===== TOMBOL AKSI TABEL ===== */
+
+.table-wrapper td button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  padding: 8px 14px;
+  margin: 3px;
+  border: none;
+  border-radius: 6px;
+  background-color: #5b1728;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.table-wrapper td button:hover {
+  background-color: #7a263b;
+}
+
+/* Jarak antar tombol */
+.table-wrapper td {
+  vertical-align: middle;
+}
+
+.table-wrapper td:last-child {
+  white-space: nowrap;
+}
+
+/* Tampilan HP */
+@media (max-width: 600px) {
+  .content-card form button {
+    width: 100% !important;
+    margin-right: 0;
+  }
+}

@@ -10,6 +10,7 @@ function Pelanggan() {
     alamat: '',
     noRumah: '',
   });
+
   const [editId, setEditId] = useState(null);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -19,7 +20,10 @@ function Pelanggan() {
       const response = await api.get('/pelanggan');
       setPelanggan(response.data.data || []);
     } catch (err) {
-      setError(err.response?.data?.message || 'Gagal mengambil data pelanggan.');
+      setError(
+        err.response?.data?.message ||
+        'Gagal mengambil data pelanggan.'
+      );
     }
   };
 
@@ -59,22 +63,28 @@ function Pelanggan() {
       }
 
       resetForm();
-      ambilPelanggan();
+      await ambilPelanggan();
     } catch (err) {
-      setError(err.response?.data?.message || 'Gagal menyimpan data pelanggan.');
+      setError(
+        err.response?.data?.message ||
+        'Gagal menyimpan data pelanggan.'
+      );
     }
   };
 
   const handleEdit = (item) => {
     setForm({
-      nama: item.nama,
-      noHp: item.noHp,
-      alamat: item.alamat,
-      noRumah: item.noRumah,
+      nama: item.nama || '',
+      noHp: item.noHp || '',
+      alamat: item.alamat || '',
+      noRumah: item.noRumah || '',
     });
+
     setEditId(item._id);
     setError('');
     setSuccess('');
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleDelete = async (id) => {
@@ -86,18 +96,21 @@ function Pelanggan() {
     try {
       await api.delete(`/pelanggan/${id}`);
       setSuccess('Data pelanggan berhasil dihapus.');
-      ambilPelanggan();
+      await ambilPelanggan();
     } catch (err) {
-      setError(err.response?.data?.message || 'Gagal menghapus pelanggan.');
+      setError(
+        err.response?.data?.message ||
+        'Gagal menghapus pelanggan.'
+      );
     }
   };
 
   return (
     <div className="page-container">
-      <h1>Data Pelanggan</h1>
+      <h1 className="page-title">Data Pelanggan</h1>
       <p className="npm-text">NPM: 2428240155</p>
 
-      <div className="form-container">
+      <div className="content-card">
         <h2>{editId ? 'Edit Pelanggan' : 'Tambah Pelanggan'}</h2>
 
         <form onSubmit={handleSubmit}>
@@ -154,7 +167,11 @@ function Pelanggan() {
           </button>
 
           {editId && (
-            <button type="button" onClick={resetForm}>
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={resetForm}
+            >
               Batal
             </button>
           )}
@@ -164,47 +181,60 @@ function Pelanggan() {
       {error && <p className="message-error">{error}</p>}
       {success && <p className="message-success">{success}</p>}
 
-      <div className="table-container">
+      <div className="content-card">
         <h2>Daftar Pelanggan</h2>
 
-        <table>
-          <thead>
-            <tr>
-              <th>ID Pelanggan</th>
-              <th>Nama</th>
-              <th>No. HP</th>
-              <th>Alamat</th>
-              <th>No. Rumah</th>
-              <th>Aksi</th>
-            </tr>
-          </thead>
+        <div className="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>ID Pelanggan</th>
+                <th>Nama</th>
+                <th>No. HP</th>
+                <th>Alamat</th>
+                <th>No. Rumah</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
 
-          <tbody>
-            {pelanggan.length > 0 ? (
-              pelanggan.map((item) => (
-                <tr key={item._id}>
-                  <td>{item.idPelanggan}</td>
-                  <td>{item.nama}</td>
-                  <td>{item.noHp}</td>
-                  <td>{item.alamat}</td>
-                  <td>{item.noRumah}</td>
-                  <td>
-                    <button onClick={() => handleEdit(item)}>
-                      Edit
-                    </button>
-                    <button onClick={() => handleDelete(item._id)}>
-                      Hapus
-                    </button>
+            <tbody>
+              {pelanggan.length > 0 ? (
+                pelanggan.map((item) => (
+                  <tr key={item._id}>
+                    <td>{item.idPelanggan}</td>
+                    <td>{item.nama}</td>
+                    <td>{item.noHp}</td>
+                    <td>{item.alamat}</td>
+                    <td>{item.noRumah}</td>
+                    <td>
+                      <button
+                        type="button"
+                        className="btn-primary"
+                        onClick={() => handleEdit(item)}
+                      >
+                        Edit
+                      </button>
+
+                      <button
+                        type="button"
+                        className="btn-primary"
+                        onClick={() => handleDelete(item._id)}
+                      >
+                        Hapus
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan="6" className="empty-message">
+                    Belum ada data pelanggan.
                   </td>
                 </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan="6">Belum ada data pelanggan.</td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

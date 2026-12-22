@@ -10,10 +10,14 @@ function Pesanan() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [editId, setEditId] = useState(null);
+  const [pesananHapus, setPesananHapus] = useState(null);
+  const [menghapus, setMenghapus] = useState(false);
 
   const [user] = useState(() => {
     return JSON.parse(localStorage.getItem('user') || 'null');
   });
+
+  const isAdmin = user?.role === 'admin';
 
   const [form, setForm] = useState({
     pelangganId: '',
@@ -33,7 +37,10 @@ function Pesanan() {
     }
   };
 
+  // Hanya admin yang perlu mengambil seluruh data pelanggan
   const ambilPelanggan = async () => {
+    if (!isAdmin) return;
+
     try {
       const response = await api.get('/pelanggan');
       setPelanggan(response.data.data || []);
@@ -45,7 +52,7 @@ function Pesanan() {
   const ambilDepot = async () => {
     try {
       const response = await api.get('/depot');
-      setDepot(response.data);
+      setDepot(response.data.data || response.data);
     } catch (err) {
       setError('Gagal mengambil data depot.');
     }
@@ -91,14 +98,28 @@ function Pesanan() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleDelete = async (id) => {
+  const handleDelete = (id) => {
+    setPesananHapus(id);
+    setError('');
+    setSuccess('');
+  };
+
+  const konfirmasiHapus = async () => {
+    if (!pesananHapus) return;
+
+    setMenghapus(true);
+
     try {
-      await api.delete(`/pesanan-galon/${id}`);
+      await api.delete(`/pesanan-galon/${pesananHapus}`);
       setSuccess('Pesanan berhasil dihapus!');
       setError('');
+      setPesananHapus(null);
       await ambilPesanan();
     } catch (err) {
       setError(err.response?.data?.message || 'Gagal menghapus pesanan.');
+      setPesananHapus(null);
+    } finally {
+      setMenghapus(false);
     }
   };
 
@@ -107,7 +128,7 @@ function Pesanan() {
     setError('');
     setSuccess('');
 
-    if (!form.pelangganId) {
+    if (isAdmin && !form.pelangganId) {
       setError('Silakan pilih pelanggan.');
       return;
     }
@@ -123,10 +144,15 @@ function Pesanan() {
     }
 
     const data = {
-      pelangganId: form.pelangganId,
       jumlahGalon: Number(form.jumlahGalon),
       depotId: form.depotId,
     };
+
+    // Admin dapat memilih pelanggan.
+    // Pelanggan otomatis menggunakan data akun yang login.
+    if (isAdmin) {
+      data.pelangganId = form.pelangganId;
+    }
 
     try {
       if (editId) {
@@ -150,30 +176,34 @@ function Pesanan() {
 
   return (
     <div className="page-container">
-      <h1 className="page-title">Data Pesanan Galon</h1>
+      <h1 className="page-title">
+        {isAdmin ? 'Data Pesanan Galon' : 'Pesan Galon'}
+      </h1>
+
       <p className="npm-text">NPM: 2428240155</p>
 
       <div className="content-card">
         <h2>{editId ? 'Edit Pesanan' : 'Tambah Pesanan'}</h2>
 
         <form onSubmit={handleSubmit}>
-
-          <div className="form-group">
-            <label>Nama Pelanggan</label>
-            <select
-              name="pelangganId"
-              value={form.pelangganId}
-              onChange={handleChange}
-              required
-            >
-              <option value="">Pilih Pelanggan</option>
-              {pelanggan.map((item) => (
-                <option key={item._id} value={item._id}>
-                  {item.idPelanggan} - {item.nama}
-                </option>
-              ))}
-            </select>
-          </div>
+          {isAdmin && (
+            <div className="form-group">
+              <label>Nama Pelanggan</label>
+              <select
+                name="pelangganId"
+                value={form.pelangganId}
+                onChange={handleChange}
+                required
+              >
+                <option value="">Pilih Pelanggan</option>
+                {pelanggan.map((item) => (
+                  <option key={item._id} value={item._id}>
+                    {item.idPelanggan} - {item.nama}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           <div className="form-group">
             <label>Jumlah Galon</label>
@@ -188,7 +218,7 @@ function Pesanan() {
           </div>
 
           <div className="form-group">
-            <label>Depot</label>
+            <label>Cabang Depot</label>
             <select
               name="depotId"
               value={form.depotId}
@@ -224,22 +254,29 @@ function Pesanan() {
       </div>
 
       <div className="content-card">
-        <h2>Daftar Pesanan</h2>
+        <h2>
+          {isAdmin ? 'Daftar Semua Pesanan' : 'Riwayat Pesanan Saya'}
+        </h2>
 
         {loading && <p>Memuat data...</p>}
 
         {!loading && pesanan.length > 0 ? (
           <div className="table-wrapper">
             <table>
-
               <thead>
                 <tr>
                   <th>No. Pesanan</th>
-                  <th>ID Pelanggan</th>
-                  <th>Nama Pelanggan</th>
-                  <th>No. HP</th>
-                  <th>Alamat</th>
-                  <th>No. Rumah</th>
+
+                  {isAdmin && (
+                    <>
+                      <th>ID Pelanggan</th>
+                      <th>Nama Pelanggan</th>
+                      <th>No. HP</th>
+                      <th>Alamat</th>
+                      <th>No. Rumah</th>
+                    </>
+                  )}
+
                   <th>Jumlah Galon</th>
                   <th>Depot</th>
                   <th>Aksi</th>
@@ -250,17 +287,25 @@ function Pesanan() {
                 {pesanan.map((item) => (
                   <tr key={item._id}>
                     <td>{item.noPesanan}</td>
-                    <td>{item.pelangganId?.idPelanggan || '-'}</td>
-                    <td>{item.pelangganId?.nama || '-'}</td>
-                    <td>{item.pelangganId?.noHp || '-'}</td>
-                    <td>{item.pelangganId?.alamat || '-'}</td>
-                    <td>{item.pelangganId?.noRumah || '-'}</td>
+
+                    {isAdmin && (
+                      <>
+                        <td>{item.pelangganId?.idPelanggan || '-'}</td>
+                        <td>{item.pelangganId?.nama || '-'}</td>
+                        <td>{item.pelangganId?.noHp || '-'}</td>
+                        <td>{item.pelangganId?.alamat || '-'}</td>
+                        <td>{item.pelangganId?.noRumah || '-'}</td>
+                      </>
+                    )}
+
                     <td>{item.jumlahGalon}</td>
+
                     <td>
                       {item.depotId
                         ? `${item.depotId.kode} - ${item.depotId.nama}`
                         : '-'}
                     </td>
+
                     <td>
                       <button
                         type="button"
@@ -270,7 +315,7 @@ function Pesanan() {
                         Edit
                       </button>
 
-                      {user?.role === 'admin' && (
+                      {isAdmin && (
                         <button
                           type="button"
                           className="btn-primary"
@@ -283,13 +328,87 @@ function Pesanan() {
                   </tr>
                 ))}
               </tbody>
-
             </table>
           </div>
         ) : !loading ? (
           <p className="empty-message">Belum ada data pesanan.</p>
         ) : null}
       </div>
+
+      {pesananHapus && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(0, 0, 0, 0.5)',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            zIndex: 9999,
+            padding: '20px',
+          }}
+        >
+          <div
+            style={{
+              backgroundColor: '#fff',
+              padding: '30px',
+              borderRadius: '12px',
+              width: '100%',
+              maxWidth: '400px',
+              textAlign: 'center',
+              boxShadow: '0 5px 20px rgba(0,0,0,0.2)',
+            }}
+          >
+            <h3 style={{ color: '#5b1728', marginBottom: '15px' }}>
+              Konfirmasi Hapus
+            </h3>
+
+            <p style={{ marginBottom: '25px', color: '#555' }}>
+              Apakah kamu yakin ingin menghapus pesanan ini?
+            </p>
+
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'center',
+                gap: '12px',
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => setPesananHapus(null)}
+                disabled={menghapus}
+                style={{
+                  padding: '10px 20px',
+                  border: '1px solid #ccc',
+                  borderRadius: '6px',
+                  backgroundColor: '#eee',
+                  color: '#333',
+                  cursor: 'pointer',
+                }}
+              >
+                Batal
+              </button>
+
+              <button
+                type="button"
+                onClick={konfirmasiHapus}
+                disabled={menghapus}
+                style={{
+                  padding: '10px 20px',
+                  border: 'none',
+                  borderRadius: '6px',
+                  backgroundColor: '#5b1728',
+                  color: '#fff',
+                  cursor: 'pointer',
+                }}
+              >
+                {menghapus ? 'Menghapus...' : 'Ya, Hapus'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

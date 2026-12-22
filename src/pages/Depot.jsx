@@ -13,9 +13,11 @@ function Depot() {
     return JSON.parse(localStorage.getItem('user') || 'null');
   });
 
+  const isAdmin = user?.role === 'admin';
+
   const [form, setForm] = useState({
-    kode: '',
     nama: '',
+    alamat: '',
   });
 
   const ambilDepot = async () => {
@@ -23,6 +25,7 @@ function Depot() {
       const response = await api.get('/depot');
       const hasil = response.data;
       setDepots(Array.isArray(hasil) ? hasil : hasil.data || []);
+      setError('');
     } catch (err) {
       setError('Gagal mengambil data depot.');
     } finally {
@@ -43,17 +46,18 @@ function Depot() {
 
   const resetForm = () => {
     setForm({
-      kode: '',
       nama: '',
+      alamat: '',
     });
     setEditId(null);
   };
 
   const handleEdit = (depot) => {
     setEditId(depot._id);
+
     setForm({
-      kode: depot.kode,
-      nama: depot.nama,
+      nama: depot.nama || '',
+      alamat: depot.alamat || '',
     });
 
     setError('');
@@ -83,8 +87,8 @@ function Depot() {
     setError('');
     setSuccess('');
 
-    if (!form.kode.trim() || !form.nama.trim()) {
-      setError('Kode dan nama depot wajib diisi.');
+    if (!form.nama.trim() || !form.alamat.trim()) {
+      setError('Nama dan alamat depot wajib diisi.');
       return;
     }
 
@@ -111,23 +115,11 @@ function Depot() {
       <h1 className="page-title">Data Depot Air Minum</h1>
       <p className="npm-text">NPM: 2428240155</p>
 
-      {user && (
+      {isAdmin && (
         <div className="content-card">
           <h2>{editId ? 'Edit Depot' : 'Tambah Depot'}</h2>
 
           <form onSubmit={handleSubmit}>
-            <div className="form-group">
-              <label>Kode Depot</label>
-              <input
-                type="text"
-                name="kode"
-                value={form.kode}
-                onChange={handleChange}
-                placeholder="Masukkan kode depot"
-                required
-              />
-            </div>
-
             <div className="form-group">
               <label>Nama Depot</label>
               <input
@@ -136,6 +128,18 @@ function Depot() {
                 value={form.nama}
                 onChange={handleChange}
                 placeholder="Masukkan nama depot"
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label>Alamat Depot</label>
+              <textarea
+                name="alamat"
+                value={form.alamat}
+                onChange={handleChange}
+                placeholder="Masukkan alamat lengkap depot"
+                rows="4"
                 required
               />
             </div>
@@ -172,7 +176,8 @@ function Depot() {
                 <tr>
                   <th>Kode Depot</th>
                   <th>Nama Depot</th>
-                  {user && <th>Aksi</th>}
+                  <th>Alamat Depot</th>
+                  {isAdmin && <th>Aksi</th>}
                 </tr>
               </thead>
 
@@ -181,8 +186,9 @@ function Depot() {
                   <tr key={depot._id}>
                     <td>{depot.kode}</td>
                     <td>{depot.nama}</td>
+                    <td>{depot.alamat || 'Alamat belum tersedia'}</td>
 
-                    {user && (
+                    {isAdmin && (
                       <td>
                         <button
                           type="button"
@@ -192,15 +198,13 @@ function Depot() {
                           Edit
                         </button>
 
-                        {user.role === 'admin' && (
-                          <button
-                            type="button"
-                            className="btn-primary"
-                            onClick={() => handleDelete(depot._id)}
-                          >
-                            Hapus
-                          </button>
-                        )}
+                        <button
+                          type="button"
+                          className="btn-primary"
+                          onClick={() => handleDelete(depot._id)}
+                        >
+                          Hapus
+                        </button>
                       </td>
                     )}
                   </tr>

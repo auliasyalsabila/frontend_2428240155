@@ -56,7 +56,9 @@ function App() {
           path="/pelanggan"
           element={
             <ProtectedRoute>
-              <Pelanggan />
+              {user?.role === 'admin'
+                ? <Pelanggan />
+                : <Navigate to="/" replace />}
             </ProtectedRoute>
           }
         />

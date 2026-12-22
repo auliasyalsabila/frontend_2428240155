@@ -31,8 +31,11 @@ function Navbar() {
           <>
             <Link to="/depot">Depot</Link>
             <Link to="/pesanan">Pesanan</Link>
-            <Link to="/pelanggan">Pelanggan</Link>
           </>
+        )}
+
+        {token && user?.role === 'admin' && (
+          <Link to="/pelanggan">Pelanggan</Link>
         )}
 
         {!token ? (
