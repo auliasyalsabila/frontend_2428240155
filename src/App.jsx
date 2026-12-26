@@ -1,5 +1,5 @@
 
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import './App.css';
 
 import Home from './pages/Home';
@@ -14,8 +14,6 @@ import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
 
 function App() {
-  const user = JSON.parse(localStorage.getItem('user') || 'null');
-
   return (
     <BrowserRouter>
       <Navbar />
@@ -23,42 +21,42 @@ function App() {
       <Routes>
         <Route path="/" element={<Home />} />
 
+        {/* Dashboard hanya untuk admin */}
         <Route
           path="/dashboard"
           element={
-            <ProtectedRoute>
-              {user?.role === 'admin'
-                ? <Dashboard />
-                : <Navigate to="/" replace />}
+            <ProtectedRoute allowedRoles={['admin']}>
+              <Dashboard />
             </ProtectedRoute>
           }
         />
 
+        {/* Depot dapat diakses admin dan pelanggan */}
         <Route
           path="/depot"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={['admin', 'user']}>
               <Depot />
             </ProtectedRoute>
           }
         />
 
+        {/* Pesanan dapat diakses admin dan pelanggan */}
         <Route
           path="/pesanan"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={['admin', 'user']}>
               <Pesanan />
             </ProtectedRoute>
           }
         />
 
+        {/* Data pelanggan hanya untuk admin */}
         <Route
           path="/pelanggan"
           element={
-            <ProtectedRoute>
-              {user?.role === 'admin'
-                ? <Pelanggan />
-                : <Navigate to="/" replace />}
+            <ProtectedRoute allowedRoles={['admin']}>
+              <Pelanggan />
             </ProtectedRoute>
           }
         />

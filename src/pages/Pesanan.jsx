@@ -6,12 +6,20 @@ function Pesanan() {
   const [pesanan, setPesanan] = useState([]);
   const [pelanggan, setPelanggan] = useState([]);
   const [depot, setDepot] = useState([]);
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+
   const [editId, setEditId] = useState(null);
   const [pesananHapus, setPesananHapus] = useState(null);
   const [menghapus, setMenghapus] = useState(false);
+
+  // Pagination
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+  const limit = 10;
 
   const [user] = useState(() => {
     return JSON.parse(localStorage.getItem('user') || 'null');
@@ -25,19 +33,35 @@ function Pesanan() {
     depotId: '',
   });
 
-  const ambilPesanan = async () => {
+  // Mengambil pesanan sesuai halaman
+  const ambilPesanan = async (halaman = page) => {
     try {
-      const response = await api.get('/pesanan-galon');
+      setLoading(true);
+
+      const response = await api.get(
+        `/pesanan-galon?page=${halaman}&limit=${limit}&sort=-createdAt`
+      );
+
       const hasil = response.data;
+
       setPesanan(Array.isArray(hasil) ? hasil : hasil.data || []);
+      setTotal(hasil.total ?? hasil.data?.length ?? 0);
+      setTotalPages(
+        hasil.totalPages ??
+        Math.ceil((hasil.total ?? 0) / limit)
+      );
+      setPage(hasil.page ?? halaman);
     } catch (err) {
-      setError('Gagal mengambil data pesanan.');
+      setError(
+        err.response?.data?.message ||
+        'Gagal mengambil data pesanan.'
+      );
     } finally {
       setLoading(false);
     }
   };
 
-  // Hanya admin yang perlu mengambil seluruh data pelanggan
+  // Mengambil pelanggan khusus admin
   const ambilPelanggan = async () => {
     if (!isAdmin) return;
 
@@ -49,17 +73,23 @@ function Pesanan() {
     }
   };
 
+  // Mengambil data depot
   const ambilDepot = async () => {
     try {
       const response = await api.get('/depot');
-      setDepot(response.data.data || response.data);
+
+      setDepot(
+        Array.isArray(response.data)
+          ? response.data
+          : response.data.data || []
+      );
     } catch (err) {
       setError('Gagal mengambil data depot.');
     }
   };
 
   useEffect(() => {
-    ambilPesanan();
+    ambilPesanan(1);
     ambilPelanggan();
     ambilDepot();
   }, []);
@@ -111,12 +141,24 @@ function Pesanan() {
 
     try {
       await api.delete(`/pesanan-galon/${pesananHapus}`);
+
       setSuccess('Pesanan berhasil dihapus!');
       setError('');
       setPesananHapus(null);
-      await ambilPesanan();
+
+      // Jika data terakhir di halaman dihapus,
+      // pindah ke halaman sebelumnya.
+      const halamanTujuan =
+        pesanan.length === 1 && page > 1
+          ? page - 1
+          : page;
+
+      await ambilPesanan(halamanTujuan);
     } catch (err) {
-      setError(err.response?.data?.message || 'Gagal menghapus pesanan.');
+      setError(
+        err.response?.data?.message ||
+        'Gagal menghapus pesanan.'
+      );
       setPesananHapus(null);
     } finally {
       setMenghapus(false);
@@ -125,6 +167,7 @@ function Pesanan() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     setError('');
     setSuccess('');
 
@@ -148,8 +191,6 @@ function Pesanan() {
       depotId: form.depotId,
     };
 
-    // Admin dapat memilih pelanggan.
-    // Pelanggan otomatis menggunakan data akun yang login.
     if (isAdmin) {
       data.pelangganId = form.pelangganId;
     }
@@ -158,20 +199,40 @@ function Pesanan() {
       if (editId) {
         await api.put(`/pesanan-galon/${editId}`, data);
         setSuccess('Pesanan berhasil diperbarui!');
+
+        resetForm();
+        await ambilPesanan(page);
       } else {
         const response = await api.post('/pesanan-galon', data);
+
         setSuccess(
           `Pesanan ${response.data.noPesanan} berhasil ditambahkan!`
         );
-      }
 
-      resetForm();
-      await ambilPesanan();
+        resetForm();
+
+        // Pesanan terbaru tampil di halaman pertama.
+        await ambilPesanan(1);
+      }
     } catch (err) {
       setError(
-        err.response?.data?.message || 'Gagal menyimpan pesanan.'
+        err.response?.data?.message ||
+        'Gagal menyimpan pesanan.'
       );
     }
+  };
+
+  const gantiHalaman = (halaman) => {
+    if (
+      halaman < 1 ||
+      halaman > totalPages ||
+      halaman === page
+    ) {
+      return;
+    }
+
+    setError('');
+    ambilPesanan(halaman);
   };
 
   return (
@@ -196,6 +257,7 @@ function Pesanan() {
                 required
               >
                 <option value="">Pilih Pelanggan</option>
+
                 {pelanggan.map((item) => (
                   <option key={item._id} value={item._id}>
                     {item.idPelanggan} - {item.nama}
@@ -226,6 +288,7 @@ function Pesanan() {
               required
             >
               <option value="">Pilih Depot</option>
+
               {depot.map((item) => (
                 <option key={item._id} value={item._id}>
                   {item.kode} - {item.nama}
@@ -258,83 +321,141 @@ function Pesanan() {
           {isAdmin ? 'Daftar Semua Pesanan' : 'Riwayat Pesanan Saya'}
         </h2>
 
+        <p>
+          Total pesanan: <strong>{total}</strong>
+        </p>
+
         {loading && <p>Memuat data...</p>}
 
-        {!loading && pesanan.length > 0 ? (
-          <div className="table-wrapper">
-            <table>
-              <thead>
-                <tr>
-                  <th>No. Pesanan</th>
-
-                  {isAdmin && (
-                    <>
-                      <th>ID Pelanggan</th>
-                      <th>Nama Pelanggan</th>
-                      <th>No. HP</th>
-                      <th>Alamat</th>
-                      <th>No. Rumah</th>
-                    </>
-                  )}
-
-                  <th>Jumlah Galon</th>
-                  <th>Depot</th>
-                  <th>Aksi</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {pesanan.map((item) => (
-                  <tr key={item._id}>
-                    <td>{item.noPesanan}</td>
+        {!loading && pesanan.length > 0 && (
+          <>
+            <div className="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>No. Pesanan</th>
 
                     {isAdmin && (
                       <>
-                        <td>{item.pelangganId?.idPelanggan || '-'}</td>
-                        <td>{item.pelangganId?.nama || '-'}</td>
-                        <td>{item.pelangganId?.noHp || '-'}</td>
-                        <td>{item.pelangganId?.alamat || '-'}</td>
-                        <td>{item.pelangganId?.noRumah || '-'}</td>
+                        <th>ID Pelanggan</th>
+                        <th>Nama Pelanggan</th>
+                        <th>No. HP</th>
+                        <th>Alamat</th>
+                        <th>No. Rumah</th>
                       </>
                     )}
 
-                    <td>{item.jumlahGalon}</td>
+                    <th>Jumlah Galon</th>
+                    <th>Depot</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
 
-                    <td>
-                      {item.depotId
-                        ? `${item.depotId.kode} - ${item.depotId.nama}`
-                        : '-'}
-                    </td>
-
-                    <td>
-                      <button
-                        type="button"
-                        className="btn-primary"
-                        onClick={() => handleEdit(item)}
-                      >
-                        Edit
-                      </button>
+                <tbody>
+                  {pesanan.map((item) => (
+                    <tr key={item._id}>
+                      <td>{item.noPesanan}</td>
 
                       {isAdmin && (
+                        <>
+                          <td>
+                            {item.pelangganId?.idPelanggan || '-'}
+                          </td>
+                          <td>
+                            {item.pelangganId?.nama || '-'}
+                          </td>
+                          <td>
+                            {item.pelangganId?.noHp || '-'}
+                          </td>
+                          <td>
+                            {item.pelangganId?.alamat || '-'}
+                          </td>
+                          <td>
+                            {item.pelangganId?.noRumah || '-'}
+                          </td>
+                        </>
+                      )}
+
+                      <td>{item.jumlahGalon}</td>
+
+                      <td>
+                        {item.depotId
+                          ? `${item.depotId.kode} - ${item.depotId.nama}`
+                          : '-'}
+                      </td>
+
+                      <td>
                         <button
                           type="button"
                           className="btn-primary"
-                          onClick={() => handleDelete(item._id)}
+                          onClick={() => handleEdit(item)}
                         >
-                          Hapus
+                          Edit
                         </button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : !loading ? (
-          <p className="empty-message">Belum ada data pesanan.</p>
-        ) : null}
+
+                        {isAdmin && (
+                          <button
+                            type="button"
+                            className="btn-primary"
+                            onClick={() => handleDelete(item._id)}
+                          >
+                            Hapus
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Navigasi pagination */}
+            {totalPages > 1 && (
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  gap: '12px',
+                  marginTop: '20px',
+                  flexWrap: 'wrap',
+                }}
+              >
+                <button
+                  type="button"
+                  className="btn-primary"
+                  onClick={() => gantiHalaman(page - 1)}
+                  disabled={page === 1 || loading}
+                >
+                  Sebelumnya
+                </button>
+
+                <span>
+                  Halaman <strong>{page}</strong> dari{' '}
+                  <strong>{totalPages}</strong>
+                </span>
+
+                <button
+                  type="button"
+                  className="btn-primary"
+                  onClick={() => gantiHalaman(page + 1)}
+                  disabled={page === totalPages || loading}
+                >
+                  Selanjutnya
+                </button>
+              </div>
+            )}
+          </>
+        )}
+
+        {!loading && pesanan.length === 0 && (
+          <p className="empty-message">
+            Belum ada data pesanan.
+          </p>
+        )}
       </div>
 
+      {/* Modal konfirmasi hapus */}
       {pesananHapus && (
         <div
           style={{
